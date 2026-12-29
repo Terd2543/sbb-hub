@@ -4,7 +4,9 @@
 //  รองรับ Roblox หลายตัวต่อพร้อมกัน + เลือกได้ว่าจะให้ตัวไหนโอน
 //  รัน:  npm init -y && npm install ws && node server.js
 // ============================================================
+const fs = require('fs');
 const http = require('http');
+const path = require('path');
 const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 3000;
@@ -15,7 +17,36 @@ const webs    = new Set();  // web clients
 const pending = new Map();  // cmdId -> { web, targetId }
 let cmdSeq = 0;
 
-// ---------- HTTP (health check + หน้าเช็คว่าออนไลน์) ----------
+// ---------- หน้าเว็บ React (npm run build -> dist/) และสคริปต์ connector ----------
+const DIST = path.join(__dirname, 'dist');
+const CONNECTOR = fs.readFileSync(path.join(__dirname, 'connector.luau'), 'utf8');
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };
+
+// ใส่ทุก byte เป็น \ddd กันสตริง Luau หลุดจากเครื่องหมายคำพูด
+const luaString = v => '"' + [...Buffer.from(v)].map(b => '\\' + String(b).padStart(3, '0')).join('') + '"';
+
+function serveConnector(req, res, url) {
+  const host = req.headers.host || '';
+  if (!/^[\w.\-]+(:\d+)?$/.test(host)) { res.writeHead(400); res.end('bad host'); return; }
+  const proto = req.headers['x-forwarded-proto'] === 'https' ? 'wss' : 'ws';
+  const script = CONNECTOR
+    .replace('"__RELAY_URL__"', () => `"${proto}://${host}/ws?role=roblox"`)
+    .replace('"__RELAY_KEY__"', () => luaString(url.searchParams.get('key') || ''));
+  res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' });
+  res.end(script);
+}
+
+function serveStatic(res, pathname) {
+  const file = path.join(DIST, pathname === '/' ? 'index.html' : pathname);
+  if (!file.startsWith(DIST + path.sep)) { res.writeHead(404); res.end('not found'); return; }
+  fs.readFile(file, (err, body) => {
+    if (err) { res.writeHead(404); res.end('not found'); return; }
+    res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
+    res.end(body);
+  });
+}
+
+// ---------- HTTP (หน้าเว็บ + connector + health check) ----------
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   if (url.pathname === '/health') {
@@ -31,8 +62,8 @@ const server = http.createServer((req, res) => {
     }, null, 2));
     return;
   }
-  res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' });
-  res.end('2K Dashboard relay online — roblox: ' + roblox.size + ' / web: ' + webs.size + '\n');
+  if (url.pathname === '/connector.luau') return serveConnector(req, res, url);
+  serveStatic(res, url.pathname);
 });
 
 const wss = new WebSocketServer({ server, path: '/ws' });
@@ -84,7 +115,7 @@ wss.on('connection', (ws, req) => {
         const p = pending.get(m.id);
         if (p) {
           pending.delete(m.id);
-          sendJson(p.web, { type: 'result', id: m.id, ok: !!m.ok, msg: m.msg || '' });
+          sendJson(p.web, { type: 'result', id: p.webId, ok: !!m.ok, msg: m.msg || '' });
         }
       }
     });
@@ -117,7 +148,7 @@ wss.on('connection', (ws, req) => {
     }
 
     const cid = 's' + (++cmdSeq);
-    pending.set(cid, { web: ws, targetId: m.targetId });
+    pending.set(cid, { web: ws, webId: m.id, targetId: m.targetId });
     sendJson(rec.ws, {
       type: 'cmd', id: cid, action: m.action,
       target: m.target, targetType: m.targetType,

@@ -10,9 +10,9 @@ local HttpService = game:GetService("HttpService")
 local LP = Players.LocalPlayer
 
 local CFG = {
-    -- >>> ใส่ host ที่คุณเอา server.js ไปรัน (ต้องเป็น wss:// ถ้า host เป็น https)
-    URL = "wss://sss-panel-production-519b629e.up.railway.app",
-    KEY = "",                 -- ต้องตรงกับ DASH_KEY ใน server.js (เว้นว่างได้)
+    -- server.js เติมสองค่านี้ให้เองตอนโหลดผ่าน https://<domain>/connector.luau
+    URL = "__RELAY_URL__",
+    KEY = "__RELAY_KEY__",
     StatsInterval = 2,        -- วินาที ที่ส่งสถานะขึ้นเว็บ
     BankRefresh = 4,          -- วินาที ที่ดึงยอดเงินจากธนาคาร
     FarmDelay = 0.4,
@@ -157,7 +157,7 @@ local function connect()
     if not url:find("name=") then
         url = url .. "&name=" .. HttpService:UrlEncode(LP.Name)
     end
-    if CFG.KEY ~= "" then url = url .. "&key=" .. CFG.KEY end
+    if CFG.KEY ~= "" then url = url .. "&key=" .. HttpService:UrlEncode(CFG.KEY) end
 
     local ok, ws = pcall(function() return WebSocket.connect(url) end)
     if not ok or not ws then
