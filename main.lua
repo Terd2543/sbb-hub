@@ -1,3 +1,49 @@
+if getgenv().AntiAFK and getgenv().AntiAFK.Stop then pcall(getgenv().AntiAFK.Stop) end
+
+local Players = game:GetService("Players")
+local VirtualUser = game:GetService("VirtualUser")
+local LP = Players.LocalPlayer
+
+local AntiAFK = { Running = true, Conns = {}, Count = 0 }
+getgenv().AntiAFK = AntiAFK
+
+local function bump(reason)
+    if not AntiAFK.Running then return end
+    AntiAFK.Count += 1
+    pcall(function() VirtualUser:ClickButton1(Vector2.new(0, 0)) end)
+    pcall(function() VirtualUser:CaptureController() end)
+    pcall(function() VirtualUser:ButtonDown({ Enum.KeyCode.Space }) end)
+    pcall(function() VirtualUser:ButtonUp({ Enum.KeyCode.Space }) end)
+    pcall(function()
+        local cam = workspace.CurrentCamera
+        if cam then cam.CFrame = cam.CFrame * CFrame.Angles(0, math.rad(0.5), 0) end
+    end)
+    print("[AntiAFK] bump #" .. AntiAFK.Count .. " (" .. tostring(reason) .. ")")
+end
+
+-- 1) ตัวหลัก: Idled = สัญญาณที่ Roblox ใช้เตะตอนไม่ขยับ 20 นาที
+table.insert(AntiAFK.Conns, LP.Idled:Connect(function() bump("Idled") end))
+
+-- 2) สำรอง: กันมือถือที่ไม่ยิง Idled
+task.spawn(function()
+    while AntiAFK.Running do
+        task.wait(45)
+        if AntiAFK.Running then bump("heartbeat") end
+    end
+end)
+
+function AntiAFK.Stop()
+    AntiAFK.Running = false
+    for _, c in ipairs(AntiAFK.Conns) do pcall(function() c:Disconnect() end) end
+    table.clear(AntiAFK.Conns)
+    print("[AntiAFK] stopped")
+end
+
+print("[AntiAFK] started (no UI) — stop with getgenv().AntiAFK.Stop()")
+
+
+
+
 if getgenv().TwoKAutoRP and getgenv().TwoKAutoRP.Stop then pcall(getgenv().TwoKAutoRP.Stop) end
 
 local RS  = game:GetService("ReplicatedStorage")
