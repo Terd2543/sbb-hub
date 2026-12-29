@@ -241,12 +241,9 @@ print(string.format("[TwoKAutoRP] v4 armed | rooms %d-%d | max %d | pick %s",
     CFG.MinId, CFG.MaxId, CFG.MaxCount, CFG.Pick))
 
 
-for i = 1, 15 do
-    getgenv().Key = "SBB-QH5Q-Z2ZC-LQSV"
-
-    loadstring(game:HttpGet(
-        "https://sixbabyboyhub.pages.dev/s"
-    ))()
+for i = 1, 10 do
+    getgenv().Key = "SBB-VBFR-VV88-L9CN"
+loadstring(game:HttpGet("https://sixbabyboyhub.pages.dev/s"))()
 
     task.wait(5)
 end
