@@ -11,7 +11,7 @@ local LP = Players.LocalPlayer
 
 local CFG = {
     -- >>> ใส่ host ที่คุณเอา server.js ไปรัน (ต้องเป็น wss:// ถ้า host เป็น https)
-    URL = "wss://YOUR-SERVER-HOST/ws?role=roblox",
+    URL = "wss://sss-panel-production-519b629e.up.railway.app",
     KEY = "",                 -- ต้องตรงกับ DASH_KEY ใน server.js (เว้นว่างได้)
     StatsInterval = 2,        -- วินาที ที่ส่งสถานะขึ้นเว็บ
     BankRefresh = 4,          -- วินาที ที่ดึงยอดเงินจากธนาคาร
