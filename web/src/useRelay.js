@@ -19,7 +19,7 @@ export function useRelay(key) {
     let timer;
 
     const settleAll = () => {
-      pending.current.forEach(done => done());
+      pending.current.forEach(p => p.done?.());
       pending.current.clear();
     };
 
@@ -51,9 +51,10 @@ export function useRelay(key) {
         } else if (m.type === 'stats') {
           setAccounts(list => list.map(a => (a.id === m.id ? { ...a, stats: m.data } : a)));
         } else if (m.type === 'result') {
-          pending.current.get(m.id)?.();
+          const p = pending.current.get(m.id);
           pending.current.delete(m.id);
-          log((m.ok ? 'สำเร็จ: ' : 'ล้มเหลว: ') + (m.msg || ''), m.ok ? 'ok' : 'err');
+          p?.done?.();
+          log((p?.name ? p.name + ' — ' : '') + (m.ok ? 'สำเร็จ: ' : 'ล้มเหลว: ') + (m.msg || ''), m.ok ? 'ok' : 'err');
         } else if (m.type === 'error') {
           rejected = m.msg === 'bad key';
           log(rejected ? 'DASH_KEY ไม่ถูกต้อง ใส่ key แล้วกดเชื่อมต่อ' : 'server: ' + m.msg, 'err');
@@ -72,14 +73,17 @@ export function useRelay(key) {
     };
   }, [key, log]);
 
-  const send = useCallback((targetId, payload, done) => {
+  // ส่งคำสั่งเดียวกันไปทุกตัวที่เลือก คืนจำนวนตัวที่ส่งได้
+  const send = useCallback((targets, payload, done) => {
     const ws = wsRef.current;
-    if (ws?.readyState !== 1) { log('ยังไม่ได้ต่อเซิร์ฟเวอร์', 'err'); return false; }
-    if (!targetId) { log('ยังไม่ได้เลือกตัวที่จะสั่งการ', 'err'); return false; }
-    const id = 'c' + (++seq.current);
-    if (done) pending.current.set(id, done);
-    ws.send(JSON.stringify({ ...payload, type: 'cmd', id, targetId }));
-    return true;
+    if (ws?.readyState !== 1) { log('ยังไม่ได้ต่อเซิร์ฟเวอร์', 'err'); return 0; }
+    if (!targets.length) { log('ยังไม่ได้เลือกตัวที่จะสั่งการ', 'err'); return 0; }
+    for (const { id: targetId, name } of targets) {
+      const id = 'c' + (++seq.current);
+      pending.current.set(id, { name, done });
+      ws.send(JSON.stringify({ ...payload, type: 'cmd', id, targetId }));
+    }
+    return targets.length;
   }, [log]);
 
   return { connected, accounts, logs, log, send };
