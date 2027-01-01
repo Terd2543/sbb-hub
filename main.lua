@@ -1,5 +1,5 @@
-
-loadstring(game:HttpGet("https://app-7491815a80a61bed.up.railway.app/connector.luau"))()
+getgenv().Link = "wSPXoNe6W7HMYEw59hsJDFb1F6tO"
+loadstring(game:HttpGet("https://sbb-hub-production.up.railway.app/connector.luau"))()
 
 
 
