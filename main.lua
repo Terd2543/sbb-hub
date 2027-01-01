@@ -1,3 +1,4 @@
+
 getgenv().Link = "wSPXoNe6W7HMYEw59hsJDFb1F6tO"
 loadstring(game:HttpGet("https://sbb-hub-production.up.railway.app/connector.luau"))()
 
@@ -34,7 +35,8 @@ gui.Name = "TwoKAutoRP"
 gui.ResetOnSpawn = false
 gui.DisplayOrder = 60
 gui.Enabled = CFG.ShowHUD
-gui.Parent = (gethui and gethui()) or game:GetService("CoreGui")
+local okGui, parentGui = pcall(function() return (gethui and gethui()) or game:GetService("CoreGui") end)
+gui.Parent = (okGui and parentGui) or game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
 
 local box = Instance.new("Frame", gui)
 box.Size = UDim2.fromOffset(272, 88)
@@ -166,7 +168,7 @@ task.spawn(function()
             S.room = cur
 
         elseif os.clock() >= S.gate then
-            S.tries += 1
+            S.tries = S.tries + 1
             S.state = "scan"
             S.best = 0
             rooms, best = nil, nil
@@ -239,12 +241,3 @@ end)
 paint()
 print(string.format("[TwoKAutoRP] v4 armed | rooms %d-%d | max %d | pick %s",
     CFG.MinId, CFG.MaxId, CFG.MaxCount, CFG.Pick))
-
-
-for i = 1, 10 do
-    getgenv().Key = "SBB-VBFR-VV88-L9CN"
-loadstring(game:HttpGet("https://sixbabyboyhub.pages.dev/s"))()
-
-    task.wait(5)
-end
-
