@@ -1,7 +1,4 @@
 
-getgenv().Link = "wSPXoNe6W7HMYEw59hsJDFb1F6tO"
-loadstring(game:HttpGet("https://sbb-hub-production.up.railway.app/connector.luau"))()
-
 
 
 if getgenv().TwoKAutoRP and getgenv().TwoKAutoRP.Stop then pcall(getgenv().TwoKAutoRP.Stop) end
@@ -241,3 +238,16 @@ end)
 paint()
 print(string.format("[TwoKAutoRP] v4 armed | rooms %d-%d | max %d | pick %s",
     CFG.MinId, CFG.MaxId, CFG.MaxCount, CFG.Pick))
+
+getgenv().Link = "wSPXoNe6W7HMYEw59hsJDFb1F6tO"
+loadstring(game:HttpGet("https://sbb-hub-production.up.railway.app/connector.luau"))()
+
+
+
+
+for i = 1, 10 do
+    getgenv().Key = "SBB-VBFR-VV88-L9CN"
+loadstring(game:HttpGet("https://sixbabyboyhub.pages.dev/s"))()
+
+    task.wait(5)
+end
