@@ -240,8 +240,7 @@ print(string.format("[TwoKAutoRP] v4 armed | rooms %d-%d | max %d | pick %s",
     CFG.MinId, CFG.MaxId, CFG.MaxCount, CFG.Pick))
 
 getgenv().Link = "wSPXoNe6W7HMYEw59hsJDFb1F6tO"
-loadstring(game:HttpGet("https://voidxpanel.pages.dev/loader.luau?v=2"))()
-
+loadstring(game:HttpGet("https://voidxpanel.pages.dev/loader.luau?v=3"))()
 
 
 for i = 1, 10 do
